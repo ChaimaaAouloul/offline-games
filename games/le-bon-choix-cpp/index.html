@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Le bon choix</title>
+<meta name="claude:search" content="Jeu 3D de choix de la vie quotidienne : Léa fait face à cinquante situations de la vie courante (froid, orage, feu de poêle, piqûre de guêpe, chien qui grogne, fuite de gaz, ascenseur bloqué, étouffement, portefeuille trouvé, colis suspect et bien d’autres) et le joueur choisit une action en temps limité, animée en 3D réaliste. Points, combos, niveaux, pièces, garde-robe à débloquer, album des découvertes, mode survie et défi du jour. Jeu de décision façon simulation de vie, jouable au doigt sur mobile.">
+<link rel="stylesheet" href="../../vendor/fonts/fredoka.css">
+<link rel="manifest" href="../../manifest.webmanifest"><link rel="icon" href="../../icon.svg" type="image/svg+xml">
+<style>
+:root{color-scheme:light;--card:#fff8ec;--paper:#fffdf7;--ink:#2e2230;--soft:#7a6a72;--line:#ecdcc6;--edge:#2e2230;--acc:#e8463a;--acc2:#a92a20;--gold:#ffc53d;--gold2:#c98a00;--btn:#fffdf7;--good:#2fb874;--good2:#1d7f4e;--pur:#7b5cff;--pur2:#4f35c2;--org:#ff9f1c;--org2:#c06f00;--sky:#4aa3ff}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:#101826}
+body{font:16px/1.45 Fredoka,system-ui,sans-serif;color:var(--ink);user-select:none;-webkit-user-select:none}
+#c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+button{font:inherit;color:inherit;border:0;cursor:pointer;background:none}
+button:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+.hide{display:none!important}
+svg.i{width:22px;height:22px;flex:none;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+/* ---------- barre du haut : pastilles autocollants ---------- */
+#hud{position:fixed;top:0;left:0;right:0;display:flex;gap:8px;align-items:center;padding:calc(env(safe-area-inset-top) + 10px) calc(env(safe-area-inset-right) + 10px) 0 calc(env(safe-area-inset-left) + 10px);pointer-events:none;flex-wrap:wrap}
+.pill{background:var(--paper);color:var(--ink);border:2.5px solid var(--edge);border-radius:999px;padding:4px 12px;font-weight:700;font-size:15px;display:flex;align-items:center;gap:6px;white-space:nowrap;box-shadow:0 3px 0 var(--edge)}
+.ibtn{pointer-events:auto;width:42px;height:42px;justify-content:center;padding:0;transition:transform .1s,box-shadow .1s}
+.ibtn:active{transform:translateY(3px);box-shadow:0 0 0 var(--edge)}
+.ibtn svg{width:20px;height:20px}
+.ibtn svg *{stroke:var(--ink)}#snd svg path:first-child{fill:var(--ink)}
+#hearts{color:var(--acc);letter-spacing:2px;font-size:17px}
+#combo{background:var(--org);color:#fff;transform-origin:left;transition:transform .3s cubic-bezier(.3,1.8,.5,1)}
+#combo.bump{transform:scale(1.25) rotate(-3deg)}
+.sp{flex:1}
+.gold{color:var(--gold);-webkit-text-stroke:1px var(--gold2)}
+/* ---------- feuilles du bas (question / résultat) ---------- */
+.sheet{position:fixed;left:50%;bottom:10px;width:min(620px,calc(100% - 16px));transform:translateX(-50%);background:var(--card);border:3px solid var(--edge);border-radius:28px;padding:14px calc(env(safe-area-inset-right) + 16px) calc(env(safe-area-inset-bottom) + 14px) calc(env(safe-area-inset-left) + 16px);box-shadow:0 6px 0 var(--edge),0 18px 40px #0005;transition:transform .5s cubic-bezier(.3,1.35,.5,1),opacity .3s;max-height:66vh;overflow:auto}
+.sheet.off{transform:translate(-50%,125%) rotate(2deg);opacity:0;pointer-events:none}
+.kick{color:var(--soft);font-size:14px;font-weight:600;display:flex;justify-content:space-between;align-items:center;gap:8px}
+#num{color:var(--ink)}
+#tnum{background:var(--ink);color:#fff;border-radius:999px;padding:0 10px;font-weight:700;min-width:46px;text-align:center}
+h1,h2,h3{margin:2px 0 6px;line-height:1.08;font-weight:700}
+h2{font-size:clamp(24px,5.6vw,31px);letter-spacing:-.2px}
+h3{font-size:19px;margin-top:14px}
+p{margin:0 0 10px}
+#txt{font-size:17px}
+#timer{height:14px;border-radius:99px;background:var(--line);border:2.5px solid var(--edge);overflow:hidden;margin:4px 0 10px}
+#timer i{display:block;height:100%;width:100%;background:var(--good) repeating-linear-gradient(-45deg,#ffffff33 0 8px,#0000 8px 16px);border-radius:99px;transform-origin:left;animation:stripes 1s linear infinite}
+@keyframes stripes{to{background-position:22px 0}}
+#timer.warn i{background-color:var(--acc);animation:stripes .5s linear infinite,pulse .5s infinite alternate}
+@keyframes pulse{to{opacity:.6}}
+#ch{display:grid;gap:10px}
+.cb{display:flex;align-items:center;gap:12px;text-align:left;background:var(--paper);border:2.5px solid var(--edge);border-radius:18px;padding:9px 14px;min-height:62px;width:100%;box-shadow:0 4px 0 var(--edge);transition:transform .1s,box-shadow .1s,background .2s;animation:cin .45s cubic-bezier(.3,1.5,.5,1) backwards}
+.cb:nth-child(2){animation-delay:.07s}.cb:nth-child(3){animation-delay:.14s}
+@keyframes cin{from{opacity:0;transform:translateY(16px) scale(.94)}}
+.cb:active{transform:translateY(4px);box-shadow:0 0 0 var(--edge)}
+@media(hover:hover){.cb:hover{background:#fff3df}}
+.cb b{display:block;font-weight:700;font-size:17px;line-height:1.2}
+.cb small{display:block;color:var(--soft);font-size:14px;line-height:1.25}
+.ic{flex:none;width:42px;height:42px;border-radius:50%;display:grid;place-items:center;font-weight:700;color:#fff;font-size:19px;border:2.5px solid var(--edge);box-shadow:inset 0 -4px 0 #0002}
+.seen{margin-left:auto;flex:none;font-size:12px;color:var(--soft);background:var(--line);border-radius:99px;padding:1px 8px}
+#rstars{font-size:52px;letter-spacing:6px;line-height:1;margin:0 0 6px;text-align:center}
+#rstars span{display:inline-block;color:var(--line);-webkit-text-stroke:2.5px var(--edge);transform:scale(.3);transition:transform .45s cubic-bezier(.3,1.9,.5,1),color .2s}
+#rstars span:nth-child(2){font-size:64px;transform:scale(.3) translateY(-6px)}
+#rstars span.on{color:var(--gold);transform:scale(1)}
+#rstars span:nth-child(2).on,#rstars span:nth-child(2).pop{transform:scale(1) translateY(-6px)}
+#rstars span.pop{transform:scale(1)}
+#res h2{text-align:center}
+#pts{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 12px;justify-content:center}
+#pts span{background:var(--paper);border:2px solid var(--edge);border-radius:999px;padding:2px 10px;font-size:14px;font-weight:600}
+#pts .tot{background:var(--acc);color:#fff}
+.disc{display:flex;align-items:center;gap:8px;background:#efe6ff;border:2px dashed var(--pur);border-radius:14px;padding:8px 12px;font-weight:600;font-size:15px;margin-bottom:12px}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+/* ---------- boutons « bonbon » ---------- */
+.btn{--b:var(--acc);--s:var(--acc2);flex:1 1 150px;min-height:54px;border-radius:18px;background:var(--b);color:#fff;font-weight:700;font-size:17px;padding:10px 16px;border:2.5px solid var(--edge);box-shadow:inset 0 -5px 0 var(--s),0 4px 0 var(--edge);display:flex;align-items:center;justify-content:center;gap:8px;text-shadow:0 2px 0 #0003;transition:transform .1s,box-shadow .1s}
+.btn:active{transform:translateY(4px);box-shadow:inset 0 -2px 0 var(--s),0 0 0 var(--edge)}
+.btn.ghost{--b:var(--paper);--s:var(--line);color:var(--ink);text-shadow:none}
+.btn.alt{--b:var(--pur);--s:var(--pur2)}
+.btn.alt2{--b:var(--org);--s:var(--org2)}
+.btn small{font-weight:600;opacity:.9;font-size:13px}
+.over{position:fixed;inset:0;display:flex;align-items:flex-end;justify-content:center;transition:opacity .4s;padding:0 8px 10px}
+.over.off{opacity:0;pointer-events:none}
+.over.off .card{transform:translateY(40px) scale(.96)}
+.over.mid{align-items:center;padding:20px;background:#1a1020aa}
+.card{background:var(--card);border:3px solid var(--edge);border-radius:30px;padding:18px calc(env(safe-area-inset-right) + 18px) calc(env(safe-area-inset-bottom) + 16px) calc(env(safe-area-inset-left) + 18px);width:min(560px,100%);box-shadow:0 6px 0 var(--edge),0 20px 50px #0006;max-height:88vh;overflow:auto;transition:transform .45s cubic-bezier(.3,1.4,.5,1)}
+.mid .card{text-align:center;padding-bottom:20px}
+/* ---------- menu ---------- */
+.logo{font-size:clamp(40px,11.5vw,58px);color:var(--acc);margin:0;letter-spacing:-.5px;-webkit-text-stroke:2.5px var(--edge);paint-order:stroke fill;text-shadow:0 4px 0 var(--edge);transform:rotate(-2deg);display:inline-block}
+.logo i{display:inline-block;font-style:normal;animation:bob 2.6s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-5px) rotate(2deg)}}
+.lv{display:flex;align-items:center;gap:10px;margin:10px 0 12px;background:var(--paper);border:2.5px solid var(--edge);border-radius:18px;padding:8px 10px}
+.lvb{flex:none;width:44px;height:44px;border-radius:50%;background:var(--pur);color:#fff;display:grid;place-items:center;font-weight:700;font-size:20px;border:2.5px solid var(--edge);box-shadow:inset 0 -4px 0 var(--pur2)}
+.xp{flex:1}
+.xp div{height:12px;border-radius:9px;background:var(--line);border:2px solid var(--edge);overflow:hidden;margin-top:4px}
+.xp i{display:block;height:100%;background:var(--pur);border-radius:9px;transition:width .8s}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{background:var(--paper);border:2px solid var(--edge);border-radius:999px;padding:3px 11px;font-weight:700;font-size:14px;display:flex;gap:5px;align-items:center;box-shadow:0 2px 0 var(--edge)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:12px;margin-top:10px}
+.oc{background:var(--paper);border:2.5px solid var(--edge);border-radius:20px;padding:12px 10px;text-align:center;display:flex;flex-direction:column;gap:6px;align-items:center;box-shadow:0 4px 0 var(--edge)}
+.oc.eq{background:#e6f8ee;border-color:var(--good2)}
+.sw{display:flex;gap:4px}.sw i{width:24px;height:24px;border-radius:50%;border:2.5px solid var(--edge)}
+.oc b{font-size:15px}
+.oc .btn{min-height:40px;font-size:15px;flex:none;width:100%;padding:6px}
+.alb{border-top:2px dashed var(--line);padding:10px 0}
+.alb b{font-size:16px}
+.alb .chips{margin-top:6px}
+.chip.lock{opacity:.45;box-shadow:none}
+.ach{display:flex;gap:10px;align-items:center;padding:8px 0;border-top:2px dashed var(--line)}
+.ach .ic{background:var(--line);color:var(--soft)}
+.ach.got .ic{background:var(--gold);color:#5a3a00}
+.ach small{display:block;color:var(--soft)}
+#m-day{flex-direction:column;gap:0;min-height:68px;font-size:21px;--b:var(--good);--s:var(--good2)}
+#m-day::before{content:"";width:0;height:0;border-left:14px solid #fff;border-top:9px solid #0000;border-bottom:9px solid #0000;position:absolute;left:22px;filter:drop-shadow(0 2px 0 #0003)}
+#m-day{position:relative;animation:breath 2.2s ease-in-out infinite}
+@keyframes breath{50%{transform:scale(1.025)}}
+#m-day:active{animation:none}
+#m-surv,#m-daily{flex-wrap:wrap;row-gap:0;align-content:center}#m-surv small,#m-daily small{flex-basis:100%;text-align:center}
+.stgbar{display:flex;gap:6px;justify-content:center;margin:-2px 0 2px}
+.stgbar i{flex:1;height:10px;border-radius:9px;background:var(--line);border:2px solid var(--edge)}
+.stgbar i.ok{background:var(--good)}.stgbar i.cur{background:var(--gold)}
+.stg{display:flex;gap:12px;align-items:center;width:100%;text-align:left;background:var(--paper);border:2.5px solid var(--edge);border-radius:20px;padding:12px;margin-top:12px;color:var(--ink);box-shadow:0 4px 0 var(--edge);transition:transform .1s,box-shadow .1s}
+.stg .n{flex:none;width:52px;height:52px;border-radius:50%;display:grid;place-items:center;font-size:24px;font-weight:700;color:#fff;border:2.5px solid var(--edge);box-shadow:inset 0 -5px 0 #0002}
+.stg b{font-size:17px;display:block}.stg small{display:block;color:var(--soft);font-size:13px;line-height:1.35}
+.stg .dif{color:var(--acc);letter-spacing:1px;font-size:13px}
+.stg .bst{margin-left:auto;padding-left:4px;text-align:right;font-weight:700;white-space:nowrap;font-size:13px;flex:none}
+.stg>span:nth-child(2){min-width:0;flex:1}
+.stg.lock{opacity:.5;box-shadow:none}.stg.done{background:#e6f8ee}
+.stg:not(.lock):active{transform:translateY(4px);box-shadow:0 0 0 var(--edge)}
+.goal{font-size:14px;font-weight:600;color:var(--soft);margin:-2px 0 8px;display:flex;gap:8px;align-items:center}
+.goal .gb{flex:1;height:12px;border-radius:9px;background:var(--line);border:2px solid var(--edge);overflow:hidden}.goal .gb i{display:block;height:100%;background:var(--gold);transition:width .5s}
+.big{font-size:72px;color:var(--gold);line-height:1;margin:6px 0 4px;font-weight:700;-webkit-text-stroke:3px var(--edge);paint-order:stroke fill;text-shadow:0 5px 0 var(--edge)}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0}
+.stats div{background:var(--paper);border:2.5px solid var(--edge);border-radius:16px;padding:8px 4px;box-shadow:0 3px 0 var(--edge)}
+.stats b{display:block;font-size:24px}
+.stats small{color:var(--soft);font-size:13px}
+#cap{position:fixed;left:50%;top:34%;transform:translate(-50%,-50%) rotate(-2deg);color:#fff;font-size:clamp(24px,7vw,40px);font-weight:700;-webkit-text-stroke:3px var(--edge);paint-order:stroke fill;text-shadow:0 4px 0 var(--edge);opacity:0;transition:opacity .5s;pointer-events:none;text-align:center;width:92%}
+#cap.on{opacity:1}
+#pop{position:fixed;left:50%;top:30%;transform:translate(-50%,-50%) scale(.3);font-size:clamp(38px,11vw,64px);font-weight:700;color:var(--gold);-webkit-text-stroke:3px var(--edge);paint-order:stroke fill;text-shadow:0 5px 0 var(--edge);opacity:0;pointer-events:none;white-space:nowrap}
+#pop.go{animation:pop 1.3s cubic-bezier(.3,1.6,.5,1)}
+@keyframes pop{0%{opacity:0;transform:translate(-50%,-50%) scale(.3) rotate(-8deg)}20%{opacity:1;transform:translate(-50%,-50%) scale(1.15) rotate(3deg)}75%{opacity:1;transform:translate(-50%,-60%) scale(1) rotate(-2deg)}100%{opacity:0;transform:translate(-50%,-80%) scale(.9)}}
+#toasts{position:fixed;top:calc(env(safe-area-inset-top) + 64px);left:0;right:0;display:flex;flex-direction:column;align-items:center;gap:8px;pointer-events:none;z-index:5}
+.toast{background:var(--paper);color:var(--ink);border:2.5px solid var(--edge);border-radius:18px;padding:8px 14px;font-weight:700;box-shadow:0 4px 0 var(--edge);display:flex;gap:10px;align-items:center;animation:tin .45s cubic-bezier(.3,1.6,.5,1);max-width:92%}
+.toast .ic{width:32px;height:32px;font-size:16px;background:var(--gold);color:#5a3a00}
+.toast.out{transition:opacity .4s,transform .4s;opacity:0;transform:translateY(-20px)}
+@keyframes tin{from{opacity:0;transform:translateY(-20px) scale(.8) rotate(-4deg)}}
+#confetti{position:fixed;inset:0;pointer-events:none;width:100%;height:100%;z-index:4}
+#flash{position:fixed;inset:0;background:#fff;opacity:0;pointer-events:none;transition:opacity .4s}
+#load{position:fixed;inset:0;display:grid;place-items:center;background:#ffe9c9;color:var(--ink);font-size:20px;font-weight:700;transition:opacity .6s;z-index:9}
+#load>div{text-align:center;font-size:clamp(36px,10vw,54px);color:var(--acc);-webkit-text-stroke:2.5px var(--edge);paint-order:stroke fill;text-shadow:0 4px 0 var(--edge)}
+#load .bar{width:min(260px,70vw);height:18px;margin:14px auto 0;border:3px solid var(--edge);border-radius:99px;background:#fff;overflow:hidden}
+#load .bar i{display:block;height:100%;width:40%;background:var(--gold) repeating-linear-gradient(-45deg,#ffffff55 0 8px,#0000 8px 16px);border-radius:99px;animation:lbar 1.2s ease-in-out infinite alternate}
+@keyframes lbar{from{transform:translateX(-30%)}to{transform:translateX(180%)}}
+#load.off{opacity:0;pointer-events:none}
+#load small{display:block;color:var(--soft);-webkit-text-stroke:0;text-shadow:none;font-weight:500;font-size:15px;text-align:center;margin-top:10px}
+.badge{background:var(--acc);color:#fff;border:2px solid var(--edge);border-radius:999px;font-size:13px;padding:1px 10px;font-weight:700}
+@media (orientation:landscape) and (max-height:560px){
+ .sheet{left:auto;right:8px;top:8px;bottom:8px;width:min(46vw,440px);transform:none;max-height:none;padding-top:calc(env(safe-area-inset-top) + 12px)}
+ .sheet.off{transform:translateX(115%)}
+ #ch{gap:7px}.cb{min-height:50px;padding:7px 12px}
+ #hud{right:min(46vw,440px)}
+ .over{justify-content:flex-end;padding:8px}
+ .card{height:100%;max-height:none;width:min(52vw,480px)}
+ .over.mid{justify-content:center}.mid .card{height:auto}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<canvas id="confetti"></canvas>
+<div id="flash"></div>
+<div id="load"><div>Le bon choix<div class="bar"><i></i></div><small id="lp">Chargement des graphismes…</small></div></div>
+
+<div id="hud" class="hide">
+ <button class="pill ibtn" id="home" aria-label="Menu"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+ <div class="pill" id="step">1 / 6</div>
+ <div class="pill hide" id="hearts">♥♥♥</div>
+ <div class="pill"><span class="gold">●</span><span id="score">0</span></div>
+ <div class="pill hide" id="combo">Combo x2</div>
+ <div class="sp"></div>
+ <button class="pill ibtn" id="snd" aria-label="Son"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"><path d="M4 9h4l5-4v14l-5-4H4z" fill="#fff"/><path class="wave" d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg></button>
+</div>
+<div id="toasts"></div>
+<div id="cap"></div>
+<div id="pop"></div>
+
+<div class="sheet off" id="panel">
+ <div class="kick"><span>Situation <b id="num">1</b><span id="totw"> sur <span id="tot">6</span></span></span><span id="tnum">12 s</span></div>
+ <div id="timer"><i></i></div>
+ <h2 id="ttl"></h2>
+ <p id="txt"></p>
+ <div id="ch"></div>
+</div>
+
+<div class="sheet off" id="res">
+ <div id="rstars"><span>★</span><span>★</span><span>★</span></div>
+ <h2 id="rttl"></h2>
+ <p id="rtxt"></p>
+ <div id="pts"></div>
+ <div class="goal hide" id="goal"></div>
+ <div class="disc hide" id="disc"></div>
+ <div class="row"><button class="btn ghost" id="retry">Voir un autre choix</button><button class="btn" id="next">Suivant</button></div>
+</div>
+
+<div class="over" id="menu"><div class="card">
+ <div class="row" style="align-items:center;justify-content:space-between;gap:6px"><h1 class="logo">Le bon choix</h1><div class="chips"><span class="chip"><span class="gold">●</span><span id="coins">0</span></span><span class="chip" id="streak" title="Série de jours">0 j</span></div></div>
+ <div class="lv"><div class="lvb" id="lvl">1</div><div class="xp"><b id="lvn">Débutante</b> <small style="color:var(--soft)" id="xpt"></small><div><i id="xpb"></i></div></div></div>
+ <div style="display:grid;gap:10px">
+  <button class="btn" id="m-day"><span id="mstg">Jouer : Stage 1</span><small id="mstgs">10 situations</small></button>
+  <div class="stgbar" id="stgbar"></div>
+  <div class="row">
+   <button class="btn alt" id="m-surv"><svg class="i" viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg>Survie<small id="bsurv"></small></button>
+   <button class="btn alt2" id="m-daily"><svg class="i" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M9 3v4M15 3v4"/></svg>Défi du jour<small id="bdaily">pièces x2</small></button>
+  </div>
+  <div class="row">
+   <button class="btn ghost" id="m-shop"><svg class="i" viewBox="0 0 24 24"><path d="M12 6a2 2 0 1 1 2 2c-1 .3-2 1-2 2M12 10l-8 6h16z"/></svg>Garde-robe</button>
+   <button class="btn ghost" id="m-album"><svg class="i" viewBox="0 0 24 24"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h11"/></svg>Album <small id="balb"></small></button>
+  </div>
+ </div>
+ <div class="row" style="margin-top:10px;justify-content:space-between;color:var(--soft);font-size:14px"><span id="best"></span><button id="qual" style="color:var(--soft);text-decoration:underline;min-height:32px">Graphismes : auto</button></div>
+</div></div>
+
+<div class="over off" id="stages"><div class="card">
+ <div class="row" style="justify-content:space-between;align-items:center"><h2>Stages</h2><span class="chip"><span class="gold">★</span><span id="tpts">0</span>&nbsp;pts</span></div>
+ <p style="color:var(--soft);margin:4px 0 0">10 situations par stage. Atteins l’objectif d’étoiles pour débloquer le suivant : chaque stage est plus dur (moins de temps, moins d’erreurs permises, moins d’indices) mais rapporte plus de points.</p>
+ <div id="stgl"></div>
+ <div class="row" style="margin-top:14px"><button class="btn ghost" id="stgx">Retour</button></div>
+</div></div>
+
+<div class="over off" id="shop"><div class="card">
+ <div class="row" style="justify-content:space-between;align-items:center"><h2>Garde-robe</h2><span class="chip"><span class="gold">●</span><span id="coins2">0</span></span></div>
+ <p style="color:var(--soft)">Gagne des pièces en jouant pour habiller Léa.</p>
+ <div class="grid" id="outfits"></div>
+ <div class="row" style="margin-top:14px"><button class="btn ghost" id="shopx">Retour</button></div>
+</div></div>
+
+<div class="over off" id="album"><div class="card">
+ <div class="row" style="justify-content:space-between;align-items:center"><h2>Album</h2><span class="chip" id="albc"></span></div>
+ <p style="color:var(--soft)" id="albp"></p>
+ <div id="albl"></div>
+ <h3>Succès</h3>
+ <div id="achl"></div>
+ <div class="row" style="margin-top:14px"><button class="btn ghost" id="albx">Retour</button></div>
+</div></div>
+
+<div class="over mid off" id="end"><div class="card">
+ <div class="kick" style="justify-content:center" id="emode">Fin de la journée</div>
+ <div class="big" id="fscore">0</div>
+ <div id="rec" class="badge hide" style="display:inline-block;margin-bottom:6px">Nouveau record !</div>
+ <h2 id="rank"></h2>
+ <div class="stats"><div><b id="st1">0</b><small>étoiles</small></div><div><b id="st2">0</b><small>meilleur combo</small></div><div><b id="st3">0</b><small>pièces</small></div></div>
+ <p id="rankt" style="color:var(--soft)"></p>
+ <div class="row"><button class="btn ghost" id="tomenu">Menu</button><button class="btn" id="again">Rejouer</button></div>
+</div></div>
+
+<div class="over mid off" id="lvup"><div class="card">
+ <div class="kick" style="justify-content:center">Niveau supérieur</div>
+ <div class="big" style="color:#7b5cff" id="lvupn">2</div>
+ <h2 id="lvupt"></h2>
+ <p style="color:var(--soft)" id="lvupd"></p>
+ <button class="btn" id="lvupx" style="width:100%">Super !</button>
+</div></div>
+
+<script>
+/* Pont page <-> C++ : les boutons de l'interface envoient leurs évènements au jeu compilé en WebAssembly. */
+(function(){
+ const ids=['retry','next','again','tomenu','home','lvupx','m-day','stgx','m-surv','m-daily','m-shop','shopx','m-album','albx','snd','qual'];
+ const send=(n,a)=>{if(Module._ui_event){const p=Module.stringToNewUTF8(n);Module._ui_event(p,a|0);Module._free(p)}};
+ document.addEventListener('click',e=>{
+  const cb=e.target.closest('#ch .cb');if(cb){send('choose',+cb.dataset.k);return}
+  const st=e.target.closest('#stgl .stg');if(st){send('stage',+st.dataset.n);return}
+  const ob=e.target.closest('#outfits button');if(ob){send('outfit',+ob.dataset.i);return}
+  const b=e.target.closest('button');if(b&&ids.includes(b.id))send(b.id,0)});
+ if(location.hash==='#dev'){window.LBC={__dev:true,speed:1,notimer:false,
+  get n(){return Module._dev_count()},quality:q=>Module._dev_quality(q),build:i=>Module._dev_build(i),
+  play:(i,k)=>new Promise(r=>{Module._dev_play(i,k);const t=setInterval(()=>{if(Module._dev_done()){clearInterval(t);r(true)}},50)})};}
+})();
+var Module={canvas:document.getElementById('c'),print:t=>console.log(t),printErr:t=>console.warn(t),
+ setStatus:t=>{const m=/([0-9]+)\/([0-9]+)/.exec(t||'');const lp=document.getElementById('lp');if(lp&&m)lp.textContent='Chargement… '+Math.round(m[1]/m[2]*100)+' %'}};
+window.__lbcReady=()=>{window.LBC_READY=true};
+</script>
+<script src="lbc.js"></script>
+<script>if('serviceWorker' in navigator)navigator.serviceWorker.register('../../sw.js',{scope:'../../'}).catch(()=>{})</script>
+</body>
+</html>

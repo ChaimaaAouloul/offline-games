@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Offline Games</title>
+<meta name="description" content="Offline Games : des jeux de navigateur qui fonctionnent sans connexion une fois chargés.">
+<meta name="theme-color" content="#14161c">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="vendor/fonts/fredoka.css">
+<style>
+:root{color-scheme:dark;--bg:#14161c;--card:#1d2029;--line:#2c303b;--ink:#eef0f4;--soft:#9aa1ad;--acc:#ff5a5f}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:var(--bg);color:var(--ink);font:16px/1.5 Fredoka,system-ui,sans-serif}
+.wrap{max-width:960px;margin:0 auto;padding:48px 20px 64px}
+header{display:flex;align-items:center;gap:14px;margin-bottom:8px}
+header img{width:44px;height:44px}
+h1{margin:0;font-size:2rem;font-weight:600;letter-spacing:.01em}
+.lead{color:var(--soft);margin:0 0 32px}
+.status{display:inline-block;font-size:.85rem;color:var(--soft);border:1px solid var(--line);border-radius:999px;padding:4px 12px;margin-bottom:28px}
+.status.ok{color:#7fd6a4;border-color:#2f5a44}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:18px}
+.game{display:block;text-decoration:none;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px;transition:border-color .15s}
+.game:hover,.game:focus-visible{border-color:var(--acc);outline:none}
+.game h2{margin:0 0 6px;font-size:1.25rem;font-weight:600}
+.game p{margin:0 0 14px;color:var(--soft);font-size:.95rem}
+.tags{display:flex;flex-wrap:wrap;gap:6px}
+.tags span{font-size:.78rem;color:var(--soft);border:1px solid var(--line);border-radius:6px;padding:2px 8px}
+.soon{border-style:dashed;color:var(--soft);display:flex;align-items:center;justify-content:center;min-height:150px}
+footer{margin-top:48px;color:var(--soft);font-size:.85rem}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header><img src="icon.svg" alt=""><h1>Offline Games</h1></header>
+  <p class="lead">Des jeux qui marchent sans connexion. Ouvre le site une fois, ensuite tout reste disponible hors ligne.</p>
+  <span class="status" id="status">Préparation du mode hors ligne…</span>
+  <main class="grid">
+    <a class="game" href="games/le-bon-choix-cpp/">
+      <h2>Le bon choix</h2>
+      <p>Léa affronte cinquante situations de la vie courante. Choisis la bonne réaction avant la fin du temps.</p>
+      <div class="tags"><span>3D</span><span>C++</span><span>Décision</span><span>Mobile</span></div>
+    </a>
+    <div class="game soon">D’autres jeux arrivent</div>
+  </main>
+  <footer>Offline Games</footer>
+</div>
+<script>
+const st=document.getElementById('status');
+if('serviceWorker' in navigator){
+  navigator.serviceWorker.register('sw.js').then(()=>navigator.serviceWorker.ready).then(()=>{st.textContent='Disponible hors ligne';st.classList.add('ok')}).catch(()=>{st.textContent='Mode hors ligne indisponible sur ce navigateur'});
+}else st.textContent='Mode hors ligne indisponible sur ce navigateur';
+</script>
+</body>
+</html>
