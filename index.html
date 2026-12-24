@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Offline Games | Le bon choix et LearnAI Academy 2</title>
+<meta name="description" content="Deux jeux 3D à explorer avec Léa, à pied ou en skate : Le bon choix et LearnAI Academy 2. Ils marchent sans connexion une fois ouverts.">
+<meta property="og:title" content="Offline Games"><meta property="og:description" content="Deux jeux 3D à explorer avec Léa : Le bon choix et LearnAI Academy 2."><meta property="og:image" content="https://chaimaaaouloul.github.io/offline-games/games/le-bon-choix/cover.jpg">
+<meta name="theme-color" content="#14161c">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="vendor/fonts/fredoka.css">
+<style>
+:root{color-scheme:dark;--bg:#14161c;--card:#1d2029;--line:#2c303b;--ink:#eef0f4;--soft:#9aa1ad;--acc:#ff5a5f}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:var(--bg);color:var(--ink);font:16px/1.5 Fredoka,system-ui,sans-serif}
+.wrap{max-width:1120px;margin:0 auto;padding:48px 20px 64px}
+header{display:flex;align-items:center;gap:14px;margin-bottom:8px}
+header img{width:44px;height:44px}
+h1{margin:0;font-size:2rem;font-weight:600;letter-spacing:.01em}
+.lead{color:var(--soft);margin:0 0 32px}
+.status{display:inline-block;font-size:.85rem;color:var(--soft);border:1px solid var(--line);border-radius:999px;padding:4px 12px;margin-bottom:28px}
+.status.ok{color:#7fd6a4;border-color:#2f5a44}
+main{display:grid;gap:20px}
+.game{display:flex;flex-direction:column;text-decoration:none;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;transition:border-color .15s}
+.game:hover,.game:focus-visible{border-color:var(--acc);outline:none}
+.game img{display:block;width:100%;height:auto;aspect-ratio:40/21;object-fit:cover}
+.txt{padding:20px 20px 24px;flex:1;display:flex;flex-direction:column;align-items:flex-start}
+h2{margin:0 0 8px;font-size:1.6rem;line-height:1.2;font-weight:600}
+.txt p{margin:0 0 16px;color:var(--soft);font-size:1.02rem}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:20px}
+.tags span{font-size:.78rem;color:var(--soft);border:1px solid var(--line);border-radius:6px;padding:2px 8px}
+.play{align-self:stretch;margin-top:auto;padding:12px 20px;border-radius:10px;background:var(--acc);color:#14161c;font-weight:600;font-size:1.1rem;text-align:center}
+@media(min-width:680px){main{grid-template-columns:1fr 1fr}}
+footer{margin-top:48px;color:var(--soft);font-size:.85rem}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header><img src="icon.svg" alt=""><h1>Offline Games</h1></header>
+  <p class="lead">Deux jeux qui marchent sans connexion. Ouvre-les une fois, ensuite ils restent disponibles hors ligne.</p>
+  <span class="status" id="status">Préparation du mode hors ligne…</span>
+  <main>
+    <a class="game" href="games/le-bon-choix/">
+      <img src="games/le-bon-choix/cover.jpg" width="1200" height="630" alt="Léa fait signe sur la promenade de Port-Safran, au bord de la mer">
+      <div class="txt">
+        <h2>Le bon choix</h2>
+        <p>Léa explore Port-Safran, une ville au bord de la mer, à pied ou en skate. Cinquante habitants à aider en faisant le bon choix. Et sur la plage : bowling, mini-golf, dominos géants, avec Safran, le chat qui la suit.</p>
+        <div class="tags"><span>3D</span><span>C++</span><span>Monde ouvert</span><span>Skate</span><span>Sport</span><span>Mobile</span></div>
+        <span class="play">Jouer</span>
+      </div>
+    </a>
+    <a class="game" href="games/learnai-academy-2/">
+      <img src="games/learnai-academy-2/cover.jpg" width="1200" height="630" alt="Léa fait signe à côté de son chat Pixel et d’une pyramide de cubes">
+      <div class="txt">
+        <h2>LearnAI Academy 2</h2>
+        <p>Léa découvre l’IA dans une ville à explorer : 90 missions en cinq langues pour apprendre à bien lui parler. Et du bowling, du mini-golf, des dominos géants, avec Pixel, le chat qui la suit.</p>
+        <div class="tags"><span>3D</span><span>C++</span><span>Apprendre l’IA</span><span>Sport</span><span>Mobile</span></div>
+        <span class="play">Jouer</span>
+      </div>
+    </a>
+  </main>
+  <footer>Offline Games</footer>
+</div>
+<script>
+const st=document.getElementById('status'),sw=navigator.serviceWorker;
+const dit=(t,ok)=>{st.textContent=t;st.classList.toggle('ok',!!ok)};
+if(sw){
+  // demande au service worker de garder les deux jeux ; redemandé quand une nouvelle version prend la main
+  const demande=r=>{const m=new MessageChannel();m.port1.onmessage=e=>e.data==='ok'?dit('Disponible hors ligne',true):dit('Sans connexion, seuls les jeux déjà ouverts sont disponibles');r.active.postMessage('tout-garder',[m.port2])};
+  // si une nouvelle version s'installe, on l'attend : l'ancienne ne connaît pas les derniers jeux
+  const garde=async()=>{const r=await sw.ready;await r.update().catch(()=>{});const n=r.installing||r.waiting;if(n)n.addEventListener('statechange',()=>{if(n.state==='redundant')demande(r)});else demande(r)};
+  sw.addEventListener('controllerchange',garde);
+  sw.register('sw.js').then(garde).catch(()=>dit('Mode hors ligne indisponible sur ce navigateur'));
+}else dit('Mode hors ligne indisponible sur ce navigateur');
+</script>
+</body>
+</html>

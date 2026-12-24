@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>LearnAI Academy 2</title>
+<meta name="description" content="Léa, son chat Pixel et une ville où tout bouge vraiment : bowling, dominos géants, mini-golf, habitants qui se promènent, et 90 missions pour bien parler à une IA.">
+<meta name="claude:search" content="LearnAI Academy 2, jeu 3D pour découvrir l’IA avec Léa : les objets roulent, tombent et flottent (bowling, chamboule-tout des secrets, dominos géants, tirs au but, mini-golf), les habitants circulent librement et traversent sur les passages piétons, le chat Pixel suit Léa. 90 missions en cinq langues (français, anglais, espagnol, portugais, allemand) pour apprendre à écrire une demande claire à une IA. Jouable au clavier ou au doigt.">
+<meta property="og:type" content="website"><meta property="og:title" content="LearnAI Academy 2"><meta property="og:description" content="Une ville où tout bouge vraiment : bowling, dominos géants, mini-golf, habitants en promenade, un chat, et 90 missions sur l’IA."><meta property="og:image" content="https://chaimaaaouloul.github.io/offline-games/games/learnai-academy-2/cover.jpg"><meta property="og:locale" content="fr_FR"><meta name="theme-color" content="#6fb9e0">
+<link rel="preload" href="learnai-academy-2.js" as="script"><link rel="preload" href="learnai-academy-2.wasm" as="fetch" type="application/wasm" crossorigin>
+<link rel="stylesheet" href="../../vendor/fonts/fredoka.css">
+<link rel="manifest" href="../../manifest.webmanifest"><link rel="icon" href="../../icon.svg" type="image/svg+xml">
+<style>
+:root{color-scheme:light}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:#7fc4dd;overscroll-behavior:none}
+body{font:16px/1.45 Fredoka,system-ui,sans-serif;color:#2e2230;user-select:none;-webkit-user-select:none}
+#canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;outline:none}
+#load{position:fixed;inset:0;z-index:2;display:grid;place-items:center;background:linear-gradient(#6fb9e0,#bfe6ee 55%,#ffe7b0 56%,#ffd98f);transition:opacity .6s;padding:20px;text-align:center}
+#load.off{opacity:0;pointer-events:none}
+#load .t{display:inline-block;background:#e8463a;color:#fff;border:4px solid #2e2230;border-radius:16px;padding:4px 18px;font-weight:600;font-size:clamp(18px,4.5vw,26px);transform:rotate(-2deg)}
+#load h1{margin:10px 0 18px;font-size:clamp(44px,12vw,88px);line-height:1;font-weight:700;color:#ffc53d;-webkit-text-stroke:clamp(8px,1.6vw,13px) #2e2230;paint-order:stroke fill}
+#bar{width:min(420px,80vw);height:26px;border:4px solid #2e2230;border-radius:99px;background:#fff8ec;overflow:hidden;margin:0 auto 12px}
+#bar i{display:block;height:100%;width:4%;background:#2fb874;border-radius:99px;transition:width .25s}
+#msg{font-weight:600;font-size:18px}
+#msg.err{background:#fff8ec;border:3px solid #2e2230;border-radius:16px;padding:12px 18px;max-width:460px;margin:0 auto}
+#back{position:fixed;left:12px;bottom:12px;z-index:3;background:#fff8ec;border:3px solid #2e2230;border-radius:99px;padding:6px 16px;color:#2e2230;text-decoration:none;font-weight:600;transition:opacity .4s}
+#back.off{opacity:0;pointer-events:none}
+#field::placeholder{color:#8d8580;opacity:1}
+</style>
+</head>
+<body>
+<canvas id="canvas" tabindex="0" aria-label="LearnAI Academy 2"></canvas>
+<div id="load"><div><span class="t"></span><h1>LearnAI<br>Academy 2</h1><div id="bar"><i></i></div><div id="msg" role="status"></div></div></div>
+<a id="back" href="../../"></a>
+<script>
+// Textes de la page de chargement ; le jeu, lui, est entièrement en C++.
+const ALL = {
+  fr: ['Léa découvre l’IA', 'Accueil', ['La ville se réveille…', 'On peint les façades…', 'Les habitants s’habillent…', 'On range les bureaux…', 'Léa lace ses baskets…'], 'Le jeu s’est arrêté. Recharge la page pour reprendre : ta partie est sauvegardée.', 'Ton navigateur ne sait pas afficher ce jeu en 3D. Essaie avec Chrome, Edge, Firefox ou Safari à jour.', 'L’affichage 3D s’est arrêté. Recharge la page pour reprendre : ta partie est sauvegardée.', 'Le jeu n’a pas pu se charger. Vérifie ta connexion, puis recharge la page.'],
+  en: ['Léa discovers AI', 'Home', ['The city is waking up…', 'Painting the house fronts…', 'Neighbours are getting dressed…', 'Tidying the desks…', 'Léa is lacing her trainers…'], 'The game stopped. Reload the page to carry on: your progress is saved.', 'Your browser cannot show this 3D game. Try an up-to-date Chrome, Edge, Firefox or Safari.', 'The 3D display stopped. Reload the page to carry on: your progress is saved.', 'The game could not load. Check your connection, then reload the page.'],
+  es: ['Léa descubre la IA', 'Inicio', ['La ciudad se despierta…', 'Pintamos las fachadas…', 'Los vecinos se visten…', 'Ordenamos los escritorios…', 'Léa se ata las zapatillas…'], 'El juego se ha detenido. Recarga la página para seguir: tu partida está guardada.', 'Tu navegador no puede mostrar este juego en 3D. Prueba con Chrome, Edge, Firefox o Safari actualizado.', 'La imagen 3D se ha detenido. Recarga la página para seguir: tu partida está guardada.', 'El juego no se ha podido cargar. Comprueba tu conexión y recarga la página.'],
+  pt: ['Léa descobre a IA', 'Início', ['A cidade está acordando…', 'Pintando as fachadas…', 'Os vizinhos estão se vestindo…', 'Arrumando as mesas…', 'Léa amarra os tênis…'], 'O jogo parou. Recarregue a página para continuar: seu progresso está salvo.', 'Seu navegador não consegue mostrar este jogo em 3D. Tente com Chrome, Edge, Firefox ou Safari atualizado.', 'A imagem 3D parou. Recarregue a página para continuar: seu progresso está salvo.', 'O jogo não pôde ser carregado. Verifique sua conexão e recarregue a página.'],
+  de: ['Léa entdeckt die KI', 'Startseite', ['Die Stadt wacht auf…', 'Die Fassaden werden gestrichen…', 'Die Nachbarn ziehen sich an…', 'Die Schreibtische werden aufgeräumt…', 'Léa bindet ihre Turnschuhe…'], 'Das Spiel wurde beendet. Lade die Seite neu, um weiterzuspielen: Dein Fortschritt ist gespeichert.', 'Dein Browser kann dieses 3D-Spiel nicht anzeigen. Versuche es mit einem aktuellen Chrome, Edge, Firefox oder Safari.', 'Die 3D-Anzeige wurde beendet. Lade die Seite neu, um weiterzuspielen: Dein Fortschritt ist gespeichert.', 'Das Spiel konnte nicht geladen werden. Prüfe deine Verbindung und lade die Seite neu.']
+};
+const IDS = ['fr', 'en', 'es', 'pt', 'de']; let id = '';
+try { const p = JSON.parse(localStorage.getItem('learnai-academy-2') || localStorage.getItem('learnai-academy') || '{}'); if (p.set && IDS.includes(p.set.lang)) id = p.set.lang; } catch (e) {}
+if (!id) { id = 'en'; for (const l of (navigator.languages || [navigator.language || 'fr'])) { const s = l.toLowerCase().slice(0, 2); if (s === 'ar' || /^(ber|zgh|tzm)/i.test(l)) { id = 'fr'; break; } if (IDS.includes(s)) { id = s; break; } } }
+const L = ALL[id]; document.documentElement.lang = id;
+const bar = document.querySelector('#bar i'), msg = document.getElementById('msg'), load = document.getElementById('load'), back = document.getElementById('back'), canvas = document.getElementById('canvas');
+document.querySelector('#load .t').textContent = L[0]; back.textContent = L[1];
+const AT = [0, .45, .62, .78, .9]; let shown = 0;
+function progress(k) { k = Math.max(shown, k); shown = k; bar.style.width = Math.round(4 + 96 * k) + '%'; if (!msg.classList.contains('err')) msg.textContent = L[2][AT.filter(t => k >= t).length - 1]; }
+function fail(t) { load.classList.remove('off'); back.classList.remove('off'); msg.className = 'err'; msg.textContent = t; bar.parentElement.style.display = 'none'; }
+progress(0);
+window.gameProgress = progress;
+window.gameReady = () => { progress(1); load.classList.add('off'); back.classList.add('off'); canvas.focus(); if ('serviceWorker' in navigator) navigator.serviceWorker.register('../../sw.js').catch(() => {}); };
+// Pendant la saisie, les touches vont au champ de texte et pas au jeu.
+for (const type of ['keydown', 'keyup', 'keypress']) window.addEventListener(type, e => {
+  if (!e.target || e.target.id !== 'field') return; e.stopImmediatePropagation(); if (type !== 'keydown' || e.isComposing) return;
+  const out = () => { e.preventDefault(); e.target.blur(); canvas.focus(); }, F = window.gameField;
+  if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); if (F) F.send = 1; } else if (e.key === 'Escape' || e.key === 'Tab' || (e.key === 'Enter' && matchMedia('(pointer: coarse)').matches)) out();
+}, true);
+var Module = {
+  canvas,
+  setStatus(s) { const m = /\((\d+)\/(\d+)\)/.exec(s); if (m) progress(.4 * m[1] / m[2]); },
+  printErr(...a) { console.warn(...a); },
+  onAbort() { fail(L[3]); }
+};
+const gl = document.createElement('canvas').getContext('webgl2');
+if (!gl) fail(L[4]);
+else { canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); fail(L[5]); }); start(); }
+// Données compressées ; anciens navigateurs : fichier d'origine.
+async function start() {
+  try {
+    if (typeof DecompressionStream !== 'undefined') {
+      const r = await fetch('learnai-academy-2.data.gz'); if (!r.ok) throw new Error('données ' + r.status);
+      const total = +r.headers.get('content-length') || 3e6, rd = r.body.getReader(), parts = []; let got = 0;
+      for (;;) { const { done, value } = await rd.read(); if (done) break; parts.push(value); got += value.length; progress(.38 * Math.min(1, got / total)); }
+      let blob = new Blob(parts); const h = new Uint8Array(await blob.slice(0, 2).arrayBuffer());
+      const buf = await (h[0] === 0x1f && h[1] === 0x8b ? new Response(blob.stream().pipeThrough(new DecompressionStream('gzip'))) : blob).arrayBuffer();
+      Module.getPreloadedPackage = () => buf;
+    }
+  } catch (e) { console.warn(e); }
+  const s = document.createElement('script'); s.src = 'learnai-academy-2.js'; s.onerror = () => fail(L[6]); document.body.appendChild(s);
+}
+</script>
+</body>
+</html>
